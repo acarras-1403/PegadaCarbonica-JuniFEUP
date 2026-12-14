@@ -6,22 +6,22 @@
 
 **Session:** 1
 **Last updated:** 14 December 2026
-**Live URL:** none yet [Rule: fill in after the first successful deploy]
+**Live URL:** https://pegadacarbonica-junifeup.netlify.app
 
 ## Current state
 All six views work in one React page (Evento, Registo, Comida e energia, Fatores e zonas, Painel, Relatório), with a live total in the top bar.
 Word export works in the browser: neutral .docx, 7 PT-PT sections, factor table with source and year.
-Calculations live in src/lib/calc.js with 9 passing tests (npm test). Acceptance criteria 1–15 checked locally at 390 px and 1280 px.
+Calculations live in src/lib/calc.js with 9 passing tests (npm test). Acceptance criteria 1–15 checked locally at 390 px and 1280 px. Live on Netlify; the site auto-deploys from main on GitHub.
 [Rule: this section describes what exists and works right now — never what is
 planned. Completed checklist items get absorbed here in compressed form.]
 
 ## Last session
 Session 1: First Session Setup; built the whole app, the calculation tests and the Word export.
-Local walkthrough on phone and desktop viewports passed; no console errors.
+Local walkthrough on phone and desktop viewports passed; no console errors. Deployed to Netlify (production, commit cded630).
 [Rule: 3–5 lines maximum. Replace each session — what was built, changed, or fixed.]
 
 ## Remaining work
-- [ ] Deploy to Netlify via MCP as "pegadacarbonica-junifeup" (no environment variables needed), then check criterion 16 on a real phone
+- [ ] Builder check: open the live link on a real phone before 15 December (criterion 16, mobile half)
 [Rule: completed items leave this list and are absorbed into Current state. This
 list only shrinks.]
 
