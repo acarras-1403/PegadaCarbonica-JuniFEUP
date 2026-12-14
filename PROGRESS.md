@@ -9,30 +9,28 @@
 **Live URL:** none yet [Rule: fill in after the first successful deploy]
 
 ## Current state
-Nothing built yet. Repo contains CLAUDE.md, PROGRESS.md and docs/product-spec.md.
+All six views work in one React page (Evento, Registo, Comida e energia, Fatores e zonas, Painel, Relatório), with a live total in the top bar.
+Word export works in the browser: neutral .docx, 7 PT-PT sections, factor table with source and year.
+Calculations live in src/lib/calc.js with 9 passing tests (npm test). Acceptance criteria 1–15 checked locally at 390 px and 1280 px.
 [Rule: this section describes what exists and works right now — never what is
 planned. Completed checklist items get absorbed here in compressed form.]
 
 ## Last session
-Session 1: First Session Setup done (docs/ created, product-spec.md moved).
+Session 1: First Session Setup; built the whole app, the calculation tests and the Word export.
+Local walkthrough on phone and desktop viewports passed; no console errors.
 [Rule: 3–5 lines maximum. Replace each session — what was built, changed, or fixed.]
 
 ## Remaining work
-- [ ] Build Evento — set the event (name, date, place, participants), pre-filled with the Alumni example
-- [ ] Build Registo — register one attendee's travel in under 20 seconds, plus sample-attendees and reset buttons
-- [ ] Build Organizador — food and drink portions bought and venue kWh, with "Preencher exemplo"
-- [ ] Build Fatores e zonas — editable factor table (with source and year) and zone table
-- [ ] Build Painel — live total, per participant, coverage, category bars, transport by mode
-- [ ] Build Relatório — preview of the report section and the download button
-- [ ] Wire the Word export: generate the neutral .docx with the 7 PT-PT sections when "Descarregar relatório (Word)" is clicked
-- [ ] Local test pass — full walkthrough of every view on a 390 px phone viewport and on desktop
-- [ ] Acceptance criteria pass — verify every criterion in spec Section "Acceptance Criteria" before deploy
-- [ ] Deploy to Netlify via MCP as "pegadacarbonica-junifeup" (no environment variables needed)
+- [ ] Deploy to Netlify via MCP as "pegadacarbonica-junifeup" (no environment variables needed), then check criterion 16 on a real phone
 [Rule: completed items leave this list and are absorbed into Current state. This
 list only shrinks.]
 
 ## Build decisions
-None yet.
+- Stack trimmed to React + Vite + Tailwind v4 + docx; shadcn/ui not needed for six simple views.
+- Organizador tab is labelled "Comida" in the phone tab bar so all six tabs fit at 390 px; the view title is "Comida e energia".
+- Car occupants stepper runs 1–5; sample seed 20261215 (mulberry32).
+- Report file name uses the download date: pegada-carbonica-[event]-[yyyy-mm-dd].docx.
+- Phone tab bar labels are 11 px (navigation only); body text stays 16 px.
 [Rule: one line per decision made during the build that is not in the spec — prompt
 structures, field formats, naming choices, library picks. Future sessions depend on
 these to stay consistent.]
