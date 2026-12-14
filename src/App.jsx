@@ -16,6 +16,7 @@ const TABS = [
   { id: 'relatorio', label: 'Relatório' },
 ]
 
+const FIXED_ZERO = ['ape', 'bicicleta']
 const modeLabel = (id) => MODES.find((m) => m.id === id)?.label ?? id
 const fuelLabel = (id) => FUELS.find((f) => f.id === id)?.label ?? id
 
@@ -371,25 +372,36 @@ function Fatores({ state, update }) {
           <h2 className="font-display text-[20px] font-semibold text-granate mb-2">{c}</h2>
           <ul className="divide-y divide-linha">
             {state.factors.filter((x) => x.categoria === c).map((x) => {
+              if (FIXED_ZERO.includes(x.id)) {
+                return (
+                  <li key={x.id} className="py-3 flex justify-between gap-3">
+                    <span className="font-medium">{x.subcategoria}</span>
+                    <span className="text-[15px] text-tinta-soft text-right">0 · sem emissões diretas (fixo)</span>
+                  </li>
+                )
+              }
               const bad = Number.isNaN(parseNumber(x.texto))
               const tbc = !x.ano || /confirmar/i.test(x.ano)
               return (
                 <li key={x.id} className="py-3 space-y-2">
-                  <div className="flex justify-between gap-2">
-                    <span className="font-medium">{x.subcategoria}</span>
-                    {tbc && <span className="shrink-0 text-[13px] bg-arena text-tinta rounded-full px-2 py-0.5 self-start">ano a confirmar</span>}
-                  </div>
+                  <span className="font-medium block">{x.subcategoria}</span>
                   <div className="grid grid-cols-[110px_1fr] gap-2 items-start">
-                    <div>
-                      <TextInput inputMode="decimal" value={x.texto} onChange={(v) => onValue(x.id, v)} aria-label={`Fator ${x.subcategoria}`} />
-                    </div>
+                    <TextInput inputMode="decimal" value={x.texto} onChange={(v) => onValue(x.id, v)} aria-label={`Fator ${x.subcategoria}`} />
                     <p className="text-[14px] text-tinta-soft pt-3">{x.unidade}</p>
                   </div>
                   {bad && <p className="text-granate text-[14px]">Valor inválido: continua a ser usado {fmt(x.valor, 3)}.</p>}
-                  <div className="grid grid-cols-[1fr_96px] gap-2">
-                    <TextInput value={x.fonte} onChange={(v) => setFactor(x.id, { fonte: v })} aria-label={`Fonte ${x.subcategoria}`} />
-                    <TextInput value={x.ano} onChange={(v) => setFactor(x.id, { ano: v })} aria-label={`Ano ${x.subcategoria}`} placeholder="Ano" />
+                  <div className="grid grid-cols-[1fr_112px] gap-2">
+                    <div>
+                      <label className="block text-[13px] text-tinta-soft mb-1" htmlFor={`fonte-${x.id}`}>Fonte</label>
+                      <TextInput id={`fonte-${x.id}`} value={x.fonte} onChange={(v) => setFactor(x.id, { fonte: v })} />
+                    </div>
+                    <div>
+                      <label className="block text-[13px] text-tinta-soft mb-1" htmlFor={`ano-${x.id}`}>Ano</label>
+                      <TextInput id={`ano-${x.id}`} inputMode="numeric" value={tbc ? '' : x.ano} placeholder="ex.: 2025"
+                        onChange={(v) => setFactor(x.id, { ano: v.trim() === '' ? 'a confirmar' : v })} />
+                    </div>
                   </div>
+                  {tbc && <p className="text-[14px] text-granate">Ano a confirmar: a folha de cálculo original não indica o ano deste fator.</p>}
                 </li>
               )
             })}

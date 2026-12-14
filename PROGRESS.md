@@ -5,7 +5,7 @@
 > History lives in git.
 
 **Session:** 1
-**Last updated:** 14 December 2026
+**Last updated:** 14 December 2026 (factor view fix)
 **Live URL:** https://pegadacarbonica-junifeup.netlify.app
 
 ## Current state
@@ -31,6 +31,7 @@ list only shrinks.]
 - Car occupants stepper runs 1–5; sample seed 20261215 (mulberry32).
 - Report file name uses the download date: pegada-carbonica-[event]-[yyyy-mm-dd].docx.
 - Phone tab bar labels are 11 px (navigation only); body text stays 16 px.
+- Fatores: A pé and Bicicleta shown as fixed 0 (not editable, matching the business rule); Fonte and Ano are labelled fields; an empty Ano means "a confirmar" and shows a red note.
 [Rule: one line per decision made during the build that is not in the spec — prompt
 structures, field formats, naming choices, library picks. Future sessions depend on
 these to stay consistent.]
