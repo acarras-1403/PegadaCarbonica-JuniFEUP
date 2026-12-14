@@ -4,21 +4,20 @@
 > anything. Update it at every save point. Replace content — do not append.
 > History lives in git.
 
-**Session:** 0 — build not started
-**Last updated:** 14 December 2026 — by Project Governor, pre-build
+**Session:** 1
+**Last updated:** 14 December 2026
 **Live URL:** none yet [Rule: fill in after the first successful deploy]
 
 ## Current state
-Nothing built. Repo contains CLAUDE.md, PROGRESS.md, product-spec.md.
+Nothing built yet. Repo contains CLAUDE.md, PROGRESS.md and docs/product-spec.md.
 [Rule: this section describes what exists and works right now — never what is
 planned. Completed checklist items get absorbed here in compressed form.]
 
 ## Last session
-None — the first build session has not happened yet.
+Session 1: First Session Setup done (docs/ created, product-spec.md moved).
 [Rule: 3–5 lines maximum. Replace each session — what was built, changed, or fixed.]
 
 ## Remaining work
-- [ ] First Session Setup: create docs/, move product-spec.md, commit (see CLAUDE.md Session Protocol)
 - [ ] Build Evento — set the event (name, date, place, participants), pre-filled with the Alumni example
 - [ ] Build Registo — register one attendee's travel in under 20 seconds, plus sample-attendees and reset buttons
 - [ ] Build Organizador — food and drink portions bought and venue kWh, with "Preencher exemplo"
