@@ -3,7 +3,7 @@
 ## Identity
 Live, phone-first web app (PT-PT) that calculates a JuniFEUP event's carbon footprint as one person registers attendees' travel; public link, used in a training demo.
 Tier: 1 — session-only data, no database, no login, anyone with the link can use it (D2+A1)
-Spec version governed: v1.0 — the version of docs/product-spec.md these rules were derived from.
+Spec version governed: v1.1 — the version of docs/product-spec.md these rules were derived from.
 Position: Standalone
 
 ## Session Protocol
@@ -44,7 +44,7 @@ Export — browser only, no server function — Word (.docx), neutral formatting
 ## Hard Rules
 - API keys never in any frontend file or GitHub commit. This tool needs none; do not add any service that requires one.
 - No database, no localStorage, no cookies: all data lives in React state and resets when the tab closes or reloads.
-- No field may ask for a name, email or any identifier. Travel answers only.
+- No field may ask for a name, email or any identifier. Travel answers only; a starting point is a locality or postcode, never a street address.
 - Interface text in European Portuguese (PT-PT), comma as decimal separator. Phone-first: designed at 390 px wide, tap targets ≥ 44 px, body text ≥ 16 px.
 
 ## Brand
@@ -62,13 +62,13 @@ No brand skill file. These inline rules apply to the app (the Word report is neu
 - Unknown fuel ("Não sei") = 0,195; people in car empty or 0 = 1; car without fuel chosen blocks "Registar".
 - No registrations: transport shows "Sem dados", never 0. Participants empty or 0: per participant and coverage show "—".
 - Invalid factor input: show an error and keep the last valid value — never silently use 0. A zone in use cannot be deleted.
+- "Outro local de partida": locality/postcode → Nominatim (button press only, cached, no autocomplete, OSM credit shown) → OSRM road km, else straight line × 1,3; added as a zone marked "calculada", editable in Fatores. No API keys.
 - Pre-loaded factors, zones, sources ("a confirmar" years) and the Evento example are exactly as in spec "Logic and Calculations" and "Data Architecture".
 - "Adicionar 50 participantes de exemplo" uses a fixed seed and the mode/fuel mix in the spec; same 50 every time. "Recomeçar" resets everything after confirmation.
 
 Out of scope — do not build:
 - Upload of JuniFEUP's existing Excel workbook
 - Several devices adding to one shared total (needs a database)
-- Distance from a typed postcode or any maps service
 - AI-written report text or any AI API call
 - Login, saved events or history
 - Waste, materials or merchandise categories

@@ -53,7 +53,7 @@ export function reportFileName(event) {
   return `pegada-carbonica-${slug(event.nome)}-${today}.docx`
 }
 
-export function buildReport({ event, factors, result }) {
+export function buildReport({ event, factors, result, zones = [] }) {
   const r = result
   const nome = event.nome || 'o evento'
   const total = r.total
@@ -91,6 +91,7 @@ export function buildReport({ event, factors, result }) {
   children.push(bullet('As deslocações foram recolhidas no momento do registo de cada participante (zona de partida, meio de transporte e, no caso do carro, combustível e número de ocupantes).'))
   children.push(bullet('Os fatores de automóvel são por veículo-km e divididos pelo número de ocupantes; os de transportes públicos são por passageiro-km.'))
   children.push(bullet('É contabilizada a viagem de ida e a de regresso, com a distância aproximada da zona de partida até ao local do evento.'))
+  if (zones.some((z) => z.origem)) children.push(bullet('Para partidas fora das zonas pré-definidas, a distância foi calculada a partir da localidade indicada (geocodificação OpenStreetMap; distância por estrada via OSRM ou, na sua falta, linha reta × 1,3).'))
   if (hasTransport && r.scale > 1) {
     children.push(bullet(`As emissões de transporte foram extrapoladas da média dos ${r.respondents} respondentes para o total de ${r.participants} participantes.`))
   }

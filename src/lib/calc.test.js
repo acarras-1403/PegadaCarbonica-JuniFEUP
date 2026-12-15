@@ -61,3 +61,43 @@ test('participants 0: per participant and coverage are null', () => {
 test('number parsing accepts comma, rejects text', () => {
   close(parseNumber('0,18'), 0.18); assert.ok(Number.isNaN(parseNumber('abc'))); assert.ok(Number.isNaN(parseNumber('')))
 })
+
+// ---- geo (distance from a typed starting point) ----
+import { haversineKm, venueCandidates, distanceToVenue } from './geo.js'
+
+test('haversine Porto–Lisboa is about 274 km', () => {
+  const km = haversineKm({ lat: 41.1496, lon: -8.6109 }, { lat: 38.7223, lon: -9.1393 })
+  assert.ok(km > 270 && km < 280, String(km))
+})
+
+test('venue candidates fall back to the part in brackets, then the city', () => {
+  assert.deepEqual(venueCandidates('Workin (Edifício Transparente), Porto'),
+    ['Workin (Edifício Transparente), Porto', 'Edifício Transparente, Porto', 'Porto'])
+  assert.deepEqual(venueCandidates(''), [])
+})
+
+const fakeFetch = (routeOk) => async (url) => {
+  const json = (data) => ({ ok: true, json: async () => data })
+  if (url.includes('nominatim')) {
+    const q = decodeURIComponent(url.split('q=')[1])
+    if (q.startsWith('Braga')) return json([{ lat: '41.5454', lon: '-8.4265', display_name: 'Braga' }])
+    if (q === 'Edifício Transparente, Porto') return json([{ lat: '41.1680', lon: '-8.6840', display_name: 'Edifício Transparente' }])
+    return json([])
+  }
+  if (!routeOk) throw new Error('down')
+  return json({ code: 'Ok', routes: [{ distance: 55400 }] })
+}
+
+test('road distance from OSRM, venue found through the bracket fallback', async () => {
+  const r = await distanceToVenue('Braga', 'Workin (Edifício Transparente), Porto', fakeFetch(true))
+  assert.equal(r.method, 'estrada'); assert.equal(r.km, 55.4)
+})
+
+test('routing down: straight line × 1.3', async () => {
+  const r = await distanceToVenue('Braga 2', 'Workin (Edifício Transparente), Porto', fakeFetch(false))
+  assert.equal(r.method, 'linha-reta'); assert.ok(r.km > 55 && r.km < 65, String(r.km))
+})
+
+test('unknown origin throws "origem"', async () => {
+  await assert.rejects(distanceToVenue('Xyzzy', 'Porto', fakeFetch(true)), /origem/)
+})

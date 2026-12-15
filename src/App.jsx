@@ -6,6 +6,7 @@ import { calculate, respondentEmissions, factorMap } from './lib/calc.js'
 import { sampleRegistrations } from './lib/sample.js'
 import { fmt, fmtPct, parseNumber } from './lib/format.js'
 import { downloadReport } from './lib/report.js'
+import { distanceToVenue } from './lib/geo.js'
 
 const TABS = [
   { id: 'evento', label: 'Evento' },
@@ -205,7 +206,7 @@ function Registo({ state, update, result }) {
   const zonesById = Object.fromEntries(state.zones.map((z) => [z.id, z]))
 
   const legOk = (mode, fuel) => mode && (mode !== 'carro' || fuel)
-  const valid = form.zoneId && legOk(form.outMode, form.outFuel) && (form.same || legOk(form.retMode, form.retFuel))
+  const valid = form.zoneId && form.zoneId !== NEW_PLACE && legOk(form.outMode, form.outFuel) && (form.same || legOk(form.retMode, form.retFuel))
   const leg = (p) => (form[`${p}Mode`] === 'carro'
     ? { mode: 'carro', fuel: form[`${p}Fuel`], occ: form[`${p}Occ`] }
     : { mode: form[`${p}Mode`] })
@@ -239,7 +240,7 @@ function Registo({ state, update, result }) {
   }
 
   const recent = [...state.registrations].reverse().slice(0, 5)
-  const missing = !form.zoneId ? 'Escolhe a zona de partida.'
+  const missing = !form.zoneId || form.zoneId === NEW_PLACE ? 'Escolhe a zona de partida.'
     : !form.outMode ? 'Escolhe como vens.'
     : form.outMode === 'carro' && !form.outFuel ? 'Escolhe o combustível.'
     : !form.same && !form.retMode ? 'Escolhe como regressas.'
@@ -254,8 +255,14 @@ function Registo({ state, update, result }) {
           <select id="zona" value={form.zoneId} onChange={(e) => setForm({ zoneId: e.target.value })}
             className="w-full min-h-12 rounded-lg border border-linha bg-white px-3">
             <option value="">Escolher…</option>
-            {state.zones.map((z) => <option key={z.id} value={z.id}>{z.nome} · {fmt(z.km, 1)} km</option>)}
+            {state.zones.map((z) => <option key={z.id} value={z.id}>{z.nome} · {fmt(z.km, 1)} km{z.origem ? ' (calculada)' : ''}</option>)}
+            <option value={NEW_PLACE}>+ Outro local de partida…</option>
           </select>
+          {form.zoneId === NEW_PLACE && (
+            <NewPlace local={state.event.local}
+              onAdd={(zone) => { update((s) => ({ zones: [...s.zones, zone] })); setForm({ zoneId: zone.id }); setMsg(`Distância calculada: ${fmt(zone.km, 1)} km ${zone.origem === 'estrada' ? 'por estrada' : '(linha reta × 1,3)'}. Podes ajustá-la em Fatores.`) }}
+              onCancel={() => setForm({ zoneId: '' })} />
+          )}
         </div>
         <div><p className="font-medium mb-1.5">Como vens?</p><LegFields prefix="out" form={form} setForm={setForm} /></div>
         <div>
@@ -304,6 +311,44 @@ function Registo({ state, update, result }) {
             </div>
           )}
       </div>
+    </div>
+  )
+}
+
+
+// ---------- Outro local de partida: distância calculada ----------
+const NEW_PLACE = '__novo'
+
+function NewPlace({ local, onAdd, onCancel }) {
+  const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+  const go = async () => {
+    const q = text.trim()
+    if (q.length < 3) { setMsg('Escreve uma localidade ou um código postal.'); return }
+    setBusy(true); setMsg('')
+    try {
+      const r = await distanceToVenue(q, local)
+      const nome = q.length > 28 ? q.slice(0, 28) + '…' : q
+      onAdd({ id: `zona-${Date.now()}`, nome, km: r.km, texto: fmt(r.km, 1), origem: r.method })
+      setText('')
+    } catch (e) {
+      setMsg(e.message === 'origem' ? 'Não encontrei esse local. Tenta a localidade ou o código postal (ex.: 4450-208).'
+        : e.message === 'destino' ? 'Não encontrei o local do evento. Corrige-o no separador Evento.'
+        : 'Sem ligação ao serviço de mapas. Escolhe uma zona da lista ou acrescenta-a em Fatores.')
+    } finally { setBusy(false) }
+  }
+  return (
+    <div className="mt-3 space-y-2 border-l-4 border-arena pl-3">
+      <Label htmlFor="origem">Localidade ou código postal de partida</Label>
+      <TextInput id="origem" value={text} onChange={setText} placeholder="ex.: Braga ou 4450-208" autoComplete="off" />
+      <p className="text-tinta-soft text-[14px]">Não escrevas a morada: basta a localidade. A distância (só ida) é calculada até ao local do evento.</p>
+      <div className="flex gap-2">
+        <Primary className="flex-1" onClick={go} disabled={busy}>{busy ? 'A calcular…' : 'Calcular distância'}</Primary>
+        <Secondary onClick={onCancel}>Cancelar</Secondary>
+      </div>
+      {msg && <p className="text-granate text-[14px]" role="status">{msg}</p>}
+      <p className="text-tinta-soft text-[12px]">Mapas © contribuidores do OpenStreetMap</p>
     </div>
   )
 }
@@ -498,7 +543,7 @@ function Relatorio({ state, result: r }) {
   const [error, setError] = useState('')
   const go = async () => {
     setBusy(true); setError('')
-    try { await downloadReport({ event: state.event, factors: state.factors, result: r }) } catch (e) { setError('Não foi possível gerar o ficheiro. Tenta de novo.') } finally { setBusy(false) }
+    try { await downloadReport({ event: state.event, factors: state.factors, result: r, zones: state.zones }) } catch (e) { setError('Não foi possível gerar o ficheiro. Tenta de novo.') } finally { setBusy(false) }
   }
   const sections = ['Introdução', 'Âmbito e limites', 'Metodologia', 'Resultados', 'Qualidade dos dados', 'Conclusões e recomendações']
   return (

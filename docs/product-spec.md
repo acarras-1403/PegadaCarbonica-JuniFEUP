@@ -1,6 +1,6 @@
 # Product Spec — Pegada Carbónica · JuniFEUP
 
-**Version:** 1.0
+**Version:** 1.1
 **Date:** 14 December 2026
 **Author:** Andrea Carrascosa
 **Status:** Confirmed
@@ -425,6 +425,7 @@ No other external services. No AI API, no Resend, no Supabase.
 | Version | Date | What changed in the tool |
 |---------|------|--------------------------|
 | v1.0 | 14 December 2026 | Initial build |
+| v1.1 | 15 December 2026 | Registo: "Outro local de partida" — typed locality or postcode, one-way distance to the venue calculated (OpenStreetMap Nominatim + OSRM, fallback straight line × 1,3) and added as an editable zone. Moved out of "Out of scope". |
 
 ---
 

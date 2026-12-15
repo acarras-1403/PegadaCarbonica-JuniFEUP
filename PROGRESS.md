@@ -4,8 +4,8 @@
 > anything. Update it at every save point. Replace content — do not append.
 > History lives in git.
 
-**Session:** 1
-**Last updated:** 14 December 2026 (factor view fix)
+**Session:** 2
+**Last updated:** 15 December 2026
 **Live URL:** https://pegadacarbonica-junifeup.netlify.app
 
 ## Current state
@@ -16,8 +16,8 @@ Calculations live in src/lib/calc.js with 9 passing tests (npm test). Acceptance
 planned. Completed checklist items get absorbed here in compressed form.]
 
 ## Last session
-Session 1: First Session Setup; built the whole app, the calculation tests and the Word export.
-Local walkthrough on phone and desktop viewports passed; no console errors. Deployed to Netlify (production, commit cded630).
+Session 2: added "Outro local de partida" to Registo (spec v1.1). Distance from a typed locality/postcode via OpenStreetMap; tests 14/14.
+Tested with simulated map responses at 390 px: unknown place, calculated road distance, registration with it. Deployed via GitHub → Netlify.
 [Rule: 3–5 lines maximum. Replace each session — what was built, changed, or fixed.]
 
 ## Remaining work
@@ -26,6 +26,7 @@ Local walkthrough on phone and desktop viewports passed; no console errors. Depl
 list only shrinks.]
 
 ## Build decisions
+- Calculated distances: Nominatim (countrycodes=pt, cached per session) + OSRM demo server; fallback haversine × 1,3; venue geocoded from Evento "Local" (whole text, then text in brackets + city, then city).
 - Stack trimmed to React + Vite + Tailwind v4 + docx; shadcn/ui not needed for six simple views.
 - Organizador tab is labelled "Comida" in the phone tab bar so all six tabs fit at 390 px; the view title is "Comida e energia".
 - Car occupants stepper runs 1–5; sample seed 20261215 (mulberry32).
@@ -37,6 +38,7 @@ structures, field formats, naming choices, library picks. Future sessions depend
 these to stay consistent.]
 
 ## Known issues
+- Calculated distances depend on free public services (Nominatim, OSRM demo); if offline the app says so and the zone list still works.
 - Deadline: must be live and tested on a phone before the training on 15 December 2026.
 - Factor years are pre-loaded as "a confirmar" on purpose (demo of a traceability gap) — do not invent years.
 [Rule: bugs, edge cases, and deferred fixes. One line each. Remove when resolved.]
